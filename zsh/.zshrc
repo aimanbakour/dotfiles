@@ -124,6 +124,16 @@ fi
 
 # export FZF_DEFAULT_OPTS="--height=40%"
 
+# Use fd (faster, respects .gitignore) for fzf file/dir listing.
+# Aliases don't reach fzf's subshell, so resolve the real binary name (fdfind on Debian).
+_fzf_fd=$(command -v fd || command -v fdfind)
+if [ -n "$_fzf_fd" ]; then
+  export FZF_DEFAULT_COMMAND="$_fzf_fd --type f --hidden --follow --exclude .git"
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_ALT_C_COMMAND="$_fzf_fd --type d --hidden --follow --exclude .git"
+fi
+unset _fzf_fd
+
 # Atuin shell history (after fzf so it owns Ctrl-R; keep Up arrow as plain zsh history)
 if _has_cmd atuin; then
   eval "$(atuin init zsh --disable-up-arrow)"
