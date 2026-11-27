@@ -1,6 +1,6 @@
 font-size = 18
 keybind = shift+enter=text:\n
-theme = Catppuccin Macchiato
+theme = herdr-graphite
 cursor-click-to-move = false
 mouse-hide-while-typing = true
 macos-titlebar-style = hidden
