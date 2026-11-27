@@ -1,3 +1,4 @@
 #!/bin/bash
 
-sketchybar --set $NAME label="$(date +'%a %d %b %I:%M %p')"
+sketchybar --set clock label="$(date +'%H:%M')" \
+  --set date label="$(date +'%a %-d %b')"

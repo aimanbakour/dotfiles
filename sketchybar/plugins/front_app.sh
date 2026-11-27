@@ -1,10 +1,12 @@
-#!/bin/sh
-
-# Some events send additional information specific to the event in the $INFO
-# variable. E.g. the front_app_switched event sends the name of the newly
-# focused application in the $INFO variable:
-# https://felixkratz.github.io/SketchyBar/config/events#events-and-scripting
+#!/bin/bash
 
 if [ "$SENDER" = "front_app_switched" ]; then
-  sketchybar --set $NAME label="$INFO" icon="$($CONFIG_DIR/plugins/icon_map_fn.sh "$INFO")"
+  source "$CONFIG_DIR/plugins/app_icon.sh"
+  app_icon "$INFO"
+  # Apps without a glyph in sketchybar-app-font get no icon rather than a blank box.
+  if [ "$icon_result" = ":default:" ]; then
+    sketchybar --set "$NAME" label="$INFO" icon.drawing=off
+  else
+    sketchybar --set "$NAME" label="$INFO" icon="$icon_result" icon.drawing=on
+  fi
 fi
