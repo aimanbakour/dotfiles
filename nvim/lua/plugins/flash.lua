@@ -56,6 +56,4 @@ return {
 			},
 		},
 	},
-	-- Disable leap since we're using flash
-	{ "ggandor/leap.nvim", enabled = false },
 }
