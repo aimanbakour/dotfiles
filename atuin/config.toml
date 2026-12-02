@@ -1,2 +1,9 @@
-# Atuin config — defaults are used for anything not set here.
-# Options: https://github.com/atuinsh/atuin/blob/main/crates/atuin-client/config.toml
+# Filter commands by git repository when inside one
+workspaces = true
+
+# Compact inline UI instead of taking over the screen
+style = "compact"
+inline_height = 20
+
+# Paste selected command onto the prompt to review/edit before running
+enter_accept = false
