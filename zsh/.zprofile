@@ -20,9 +20,11 @@ elif [[ -x "/opt/homebrew/bin/brew" ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 # Ensure Homebrew zsh completions are on fpath
-hb_site_funcs="$(brew --prefix 2>/dev/null)/share/zsh/site-functions"
-if [[ -d "$hb_site_funcs" ]]; then
-  fpath=($hb_site_funcs $fpath)
+if command -v brew >/dev/null 2>&1; then
+  hb_site_funcs="$(brew --prefix)/share/zsh/site-functions"
+  if [[ -d "$hb_site_funcs" ]]; then
+    fpath=($hb_site_funcs $fpath)
+  fi
 fi
 
 
@@ -39,21 +41,27 @@ export BUN_INSTALL="$HOME/.bun"
 # Paths (universal + OS-specific)
 # Universal user bins
 addToPathFront "$HOME/.local/bin"
+addToPathFront "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
 addToPath      "$HOME/.local/scripts"
 addToPath      "$HOME/.cargo/bin"
 addToPathFront "$BUN_INSTALL/bin"
 addToPathFront "$HOME/.volta/bin"
+addToPathFront "$HOME/.hunk/bin"
+addToPathFront "$HOME/.opencode/bin"
 
 # macOS specific tools
 if [[ "$OSTYPE" == darwin* ]]; then
   addToPathFront "/opt/homebrew/bin"
+  addToPathFront "/opt/homebrew/opt/llvm/bin"
   addToPathFront "/Applications/OrbStack.app/Contents/MacOS/bin"
   # Example: uv’s macOS-specific venv path (safe if missing)
   addToPathFront "$HOME/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/bin"
 fi
 
-# Config to make zathura work with VimTex
-export DBUS_SESSION_BUS_ADDRESS="unix:path=$DBUS_LAUNCHD_SESSION_BUS_SOCKET"
+# Config to make zathura work with VimTex (macOS)
+if [[ "$OSTYPE" == darwin* && -n "${DBUS_LAUNCHD_SESSION_BUS_SOCKET:-}" ]]; then
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=$DBUS_LAUNCHD_SESSION_BUS_SOCKET"
+fi
 
 
 # Google Cloud SDK (if installed in HOME)

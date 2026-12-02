@@ -1,0 +1,19 @@
+# Global CLI tools managed by mise (symlinked to ~/.config/mise/config.toml)
+# Install/update everywhere with: mise install / mise upgrade
+
+[tools]
+atuin = "latest"
+bat = "latest"
+carapace = "latest"
+delta = "latest"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+lazygit = "latest"
+neovim = "latest"
+ripgrep = "latest"
+starship = "latest"
+uv = "latest"
+yazi = "latest"
+zoxide = "latest"

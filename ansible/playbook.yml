@@ -9,15 +9,14 @@
     # Adjust for macOS or other OSes if needed
     # home: "{{ ansible_env.HOME | default(home) }}"
 
+    # OS/system packages (CLI tools like neovim, yazi, carapace, lazygit, delta,
+    # atuin, eza, gh, starship, uv, fzf, bat, fd, ripgrep, zoxide are managed by mise)
     apt_packages:
       - zsh
       - tmux
       - git
       - sudo
       - locales
-      - ripgrep
-      - fd-find
-      - zoxide
       - zsh-syntax-highlighting
       - zsh-autosuggestions
       - build-essential
@@ -30,10 +29,6 @@
       - poppler-utils
       - curl
       - xclip
-      # Shell tools (Debian 13+ ships versions new enough for .zshrc, e.g. `fzf --zsh`)
-      - fzf
-      - eza
-      - atuin
       - unzip
       - xz-utils
       - ncurses-term
@@ -59,20 +54,20 @@
       - { src: "atuin", dest: "{{ home }}/.config/atuin" }
       - { src: "yazi", dest: "{{ home }}/.config/yazi" }
       - { src: "starship/starship.toml", dest: "{{ home }}/.config/starship.toml" }
+      - { src: "mise/config.toml", dest: "{{ home }}/.config/mise/config.toml" }
+      # lazygit: link only config.yml so state.yml stays outside the repo
+      - { src: "lazygit/config.yml", dest: "{{ home }}/.config/lazygit/config.yml" }
       # tmux: link only the file so plugins/ stays outside the repo
       - { src: "tmux/tmux.conf", dest: "{{ home }}/.config/tmux/tmux.conf" }
       - { src: "scripts", dest: "{{ home }}/.local/scripts" }
 
-    # Yazi install settings (Debian/Ubuntu: install official binary)
-    install_yazi: true
-    # Prefer musl build to avoid GLIBC version mismatches on older distros
-    yazi_libc: musl # musl | gnu
-    # Neovim install settings (install official binary; LazyVim needs newer than apt's)
-    install_neovim: true
+    # mise manages CLI tools declaratively (see mise/config.toml)
+    install_mise: true
+    mise_bin: "{{ home }}/.local/bin/mise"
     # rustup (zsh/.zshenv sources ~/.cargo/env unconditionally)
     install_rust: true
     rust_profile: minimal
-    # Linuxbrew is optional now that apt provides fzf/eza/atuin
+    # Linuxbrew is optional now that mise manages CLI tools
     install_brew: false
     # Molten (Neovim notebooks) venv via uv
     install_molten: true
@@ -177,15 +172,6 @@
       when: ghostty_terminfo.rc == 0
       tags: [terminfo]
 
-    - name: Symlink fd to fdfind for convenience
-      file:
-        src: /usr/bin/fdfind
-        dest: /usr/local/bin/fd
-        state: link
-      when: ansible_facts['os_family'] == 'Debian'
-      ignore_errors: true
-      tags: [packages]
-
     # rustup provides ~/.cargo/env, which zsh/.zshenv sources
     - name: Install rustup for user if missing
       become_user: "{{ user }}"
@@ -197,178 +183,6 @@
       when: install_rust
       tags: [rust]
 
-    # Neovim (official binary)
-    - name: Detect CPU arch for Neovim (dpkg)
-      command: dpkg --print-architecture
-      register: nvim_arch_raw
-      changed_when: false
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Map arch to Neovim AppImage arch
-      set_fact:
-        nvim_arch: "{{ 'x86_64' if nvim_arch_raw.stdout.strip() == 'amd64' else ('arm64' if nvim_arch_raw.stdout.strip() in ['arm64','aarch64'] else '') }}"
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Fail if Neovim arch is unsupported
-      fail:
-        msg: "Unsupported architecture for Neovim AppImage: {{ nvim_arch_raw.stdout.strip() }}"
-      when: install_neovim and nvim_arch == ''
-      tags: [neovim]
-
-    - name: Build Neovim latest AppImage URL
-      set_fact:
-        nvim_appimage_url: "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-{{ nvim_arch }}.appimage"
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Download Neovim AppImage
-      get_url:
-        url: "{{ nvim_appimage_url }}"
-        dest: "/tmp/nvim-linux-{{ nvim_arch }}.appimage"
-        mode: "0755"
-        force: true
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Create Neovim AppImage install dir
-      file:
-        path: "/usr/local/nvim-appimage"
-        state: directory
-        mode: "0755"
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Extract Neovim AppImage (no FUSE required)
-      shell: |
-        set -e
-        cd /usr/local/nvim-appimage
-        rm -rf squashfs-root
-        "/tmp/nvim-linux-{{ nvim_arch }}.appimage" --appimage-extract
-      args:
-        executable: /bin/bash
-        creates: "/usr/local/nvim-appimage/squashfs-root/usr/bin/nvim"
-      when: install_neovim
-      tags: [neovim]
-
-    # --appimage-extract keeps the squashfs root at 0700, unreadable by users
-    - name: Make extracted Neovim readable by all users
-      file:
-        path: "/usr/local/nvim-appimage/squashfs-root"
-        mode: "u=rwX,go=rX"
-        recurse: true
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Ensure /usr/local/bin/nvim symlink
-      file:
-        src: "/usr/local/nvim-appimage/squashfs-root/usr/bin/nvim"
-        dest: "/usr/local/bin/nvim"
-        state: link
-        force: true
-      when: install_neovim
-      tags: [neovim]
-
-    - name: Detect CPU arch (dpkg)
-      command: dpkg --print-architecture
-      register: arch_raw
-      changed_when: false
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Map arch to yazi arch
-      set_fact:
-        yazi_arch: "{{ 'x86_64' if arch_raw.stdout.strip() == 'amd64' else ('aarch64' if arch_raw.stdout.strip() in ['arm64','aarch64'] else arch_raw.stdout.strip()) }}"
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Build Yazi asset pattern and URL
-      shell: |
-        set -e
-        arch='{{ yazi_arch }}'
-        libc='{{ yazi_libc }}'
-        api='https://api.github.com/repos/sxyazi/yazi/releases/latest'
-        # Find first matching archive for arch + unknown-linux-<libc> (skip .deb etc.)
-        url=$(curl -fsSL "$api" | jq -r ".assets[] | select((.name | test(\"$arch-unknown-linux-$libc[.](zip|tar[.]gz|tar[.]xz)$\"))) | .browser_download_url" | head -n1)
-        if [ -z "$url" ]; then
-          echo ""; exit 1
-        fi
-        echo "$url"
-      register: yazi_url
-      changed_when: false
-      failed_when: yazi_url.stdout == ""
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Determine Yazi archive extension
-      set_fact:
-        yazi_ext: "{{ (yazi_url.stdout | regex_search('\\.(tar\\.xz|tar\\.gz|zip)$')) or '.tar.gz' }}"
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Download Yazi archive
-      get_url:
-        url: "{{ yazi_url.stdout }}"
-        dest: "/tmp/yazi-{{ yazi_arch }}{{ yazi_ext }}"
-        force: true
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Create temporary extract dir
-      file:
-        path: "/tmp/yazi-extract"
-        state: directory
-        mode: "0755"
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Extract Yazi archive
-      shell: |
-        set -e
-        file="/tmp/yazi-{{ yazi_arch }}{{ yazi_ext }}"
-        case "$file" in
-          *.tar.xz) tar -xJf "$file" -C /tmp/yazi-extract ;;
-          *.tar.gz) tar -xzf "$file" -C /tmp/yazi-extract ;;
-          *.zip)    unzip -o "$file" -d /tmp/yazi-extract ;;
-          *)        tar -xf "$file" -C /tmp/yazi-extract ;;
-        esac
-      args:
-        executable: /bin/bash
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Install Yazi binaries to /usr/local/bin
-      shell: |
-        set -e
-        shopt -s globstar nullglob
-        dest="/usr/local/bin"
-        mkdir -p "$dest"
-        # Install main binary 'yazi' and possible helpers 'ya*'
-        installed=0
-        for f in /tmp/yazi-extract/**/yazi /tmp/yazi-extract/**/ya /tmp/yazi-extract/**/yazi-*; do
-          if [ -f "$f" ] && [ -x "$f" ]; then
-            cp -f "$f" "$dest/$(basename "$f")"
-            chmod 0755 "$dest/$(basename "$f")"
-            installed=1
-          fi
-        done
-        if [ "$installed" -eq 0 ]; then
-          echo "No yazi binaries found in extracted archive" >&2
-          exit 1
-        fi
-      args:
-        executable: /bin/bash
-      when: install_yazi
-      tags: [yazi]
-
-    - name: Cleanup temp Yazi files
-      file:
-        path: "/tmp/yazi-extract"
-        state: absent
-      when: install_yazi
-      tags: [yazi]
-
     - name: Ensure key config/cache directories exist
       file:
         path: "{{ item }}"
@@ -378,10 +192,14 @@
         mode: "0755"
       loop:
         - "{{ home }}/.config"
+        - "{{ home }}/.config/mise"
+        - "{{ home }}/.config/lazygit"
         - "{{ home }}/.config/tmux"
         - "{{ home }}/.local"
+        - "{{ home }}/.local/bin"
         - "{{ home }}/.cache/zsh"
         - "{{ home }}/.local/share/zsh"
+        - "{{ home }}/Developer"
       tags: [directories, zsh, links]
 
     # Superseded by ~/.zshenv -> zsh/.zshenv (which sets ZDOTDIR)
@@ -463,24 +281,47 @@
         shell: /usr/bin/zsh
       tags: [zsh]
 
-    - name: Install Starship (official script) if missing
-      shell: |
-        set -e
-        curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b /usr/local/bin
-      args:
-        creates: /usr/local/bin/starship
-      tags: [packages, starship]
-    - name: Install uv (official script) if missing
+    # mise installs all CLI tools declared in mise/config.toml
+    - name: Install mise if missing
       become_user: "{{ user }}"
       shell: |
         set -e
-        # Stop the installer from appending to ~/.zshenv (a symlink into the repo);
-        # zsh/.zprofile already puts ~/.local/bin on PATH
-        curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+        curl -fsSL https://mise.run | MISE_INSTALL_PATH="{{ mise_bin }}" sh
       args:
         executable: /bin/bash
-        creates: "{{ home }}/.local/bin/uv"
-      tags: [packages, uv]
+        creates: "{{ mise_bin }}"
+      environment:
+        HOME: "{{ home }}"
+      when: install_mise
+      tags: [packages, mise]
+
+    - name: Trust global mise config
+      become_user: "{{ user }}"
+      command: "{{ mise_bin }} trust {{ home }}/.config/mise/config.toml"
+      environment:
+        HOME: "{{ home }}"
+        XDG_CONFIG_HOME: "{{ home }}/.config"
+        XDG_DATA_HOME: "{{ home }}/.local/share"
+        XDG_CACHE_HOME: "{{ home }}/.cache"
+        XDG_STATE_HOME: "{{ home }}/.local/state"
+      changed_when: false
+      when: install_mise
+      tags: [packages, mise]
+
+    - name: Install CLI tools via mise
+      become_user: "{{ user }}"
+      command: "{{ mise_bin }} install -y"
+      environment:
+        HOME: "{{ home }}"
+        XDG_CONFIG_HOME: "{{ home }}/.config"
+        XDG_DATA_HOME: "{{ home }}/.local/share"
+        XDG_CACHE_HOME: "{{ home }}/.cache"
+        XDG_STATE_HOME: "{{ home }}/.local/state"
+      register: mise_install
+      changed_when: "'installed' in (mise_install.stdout + mise_install.stderr)"
+      when: install_mise
+      tags: [packages, mise]
+
     - name: Install Homebrew on Linux (if missing)
       become_user: "{{ user }}"
       shell: |
@@ -507,10 +348,16 @@
       shell: |
         set -e
         cd "{{ molten_venv_dir }}"
-        "{{ home }}/.local/bin/uv" venv "{{ molten_venv_name }}"
+        "{{ mise_bin }}" exec -- uv venv "{{ molten_venv_name }}"
       args:
         executable: /bin/bash
         creates: "{{ molten_venv_path }}/bin/python"
+      environment:
+        HOME: "{{ home }}"
+        XDG_CONFIG_HOME: "{{ home }}/.config"
+        XDG_DATA_HOME: "{{ home }}/.local/share"
+        XDG_CACHE_HOME: "{{ home }}/.cache"
+        XDG_STATE_HOME: "{{ home }}/.local/state"
       when: install_molten
       tags: [molten, neovim, python]
 
@@ -518,8 +365,14 @@
     - name: Install Python packages into molten venv
       become_user: "{{ user }}"
       command: >-
-        {{ home }}/.local/bin/uv pip install --python {{ molten_venv_path }}/bin/python
+        {{ mise_bin }} exec -- uv pip install --python {{ molten_venv_path }}/bin/python
         pynvim jupyter-client
+      environment:
+        HOME: "{{ home }}"
+        XDG_CONFIG_HOME: "{{ home }}/.config"
+        XDG_DATA_HOME: "{{ home }}/.local/share"
+        XDG_CACHE_HOME: "{{ home }}/.cache"
+        XDG_STATE_HOME: "{{ home }}/.local/state"
       register: molten_pip
       changed_when: "'Installed' in molten_pip.stderr"
       when: install_molten
