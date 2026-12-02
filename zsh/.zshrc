@@ -172,6 +172,13 @@ if (( _rebuild )); then
 else
   compinit -C -d "$_ZCOMPFILE"
 fi
+
+# Carapace multi-shell completions (bridges zsh/fish/bash/inshellisense for tools without built-in specs)
+if _has_cmd carapace; then
+  export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+  source <(carapace _carapace zsh)
+fi
+
 # fzf-tab plugin if present (checks common system and user paths)
 if [ -r /opt/homebrew/share/fzf-tab/fzf-tab.plugin.zsh ]; then
   source /opt/homebrew/share/fzf-tab/fzf-tab.plugin.zsh
@@ -184,6 +191,30 @@ elif [ -r /usr/share/fzf-tab/fzf-tab.plugin.zsh ]; then
 elif [ -r "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/fzf-tab/fzf-tab.plugin.zsh" ]; then
   source "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/fzf-tab/fzf-tab.plugin.zsh"
 fi
+
+# Completion & fzf-tab styling
+zstyle ':completion:*' menu no                                   # let fzf-tab handle menu selection
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"          # colorize file/dir completions
+zstyle ':completion:*:descriptions' format '[%d]'                # enable group boundaries so group-order works
+zstyle ':completion:*:git:*' group-order 'main commands' 'alias commands' 'external commands'
+zstyle ':completion:*:git-checkout:*' sort false                 # keep branch/commit order
+zstyle ':fzf-tab:*' show-group none                              # hide noisy multi-line group header wall
+zstyle ':fzf-tab:*' prefix ''                                    # drop leading '·' bullet on grouped items
+zstyle ':fzf-tab:*' group-colors $'\033[0m'                      # clean monochrome rows instead of rainbow groups
+zstyle ':fzf-tab:*' switch-group '<' '>'                         # easier group cycling than F1/F2
+
+# File & directory previews for path-taking commands (supports both native $realpath and carapace $word)
+_ftb_dir_cmd='ls -1 "$p"'
+_has_cmd eza && _ftb_dir_cmd='eza -1 --icons --color=always "$p"'
+_ftb_file_cmd='head -n 200 "$p"'
+if _has_cmd bat; then
+  _ftb_file_cmd='bat --color=always --style=numbers --line-range=:200 "$p"'
+elif _has_cmd batcat; then
+  _ftb_file_cmd='batcat --color=always --style=numbers --line-range=:200 "$p"'
+fi
+_ftb_preview="p=\${realpath:-\${word/#\\~/\$HOME}}; [ -e \"\$p\" ] || p=\"\${p% }\"; [ -e \"\$p\" ] || p=\"\${(Q)p}\"; if [ -d \"\$p\" ]; then $_ftb_dir_cmd; elif [ -f \"\$p\" ]; then $_ftb_file_cmd; fi"
+zstyle ':fzf-tab:complete:(cd|__zoxide_z|eza|ls|ll|lt|lta|nvim|vim|vi|nano|code|bat|cat|less|more|head|tail|cp|mv|rm|open|rg|fd|yazi|y):*' fzf-preview "$_ftb_preview"
+unset _ftb_dir_cmd _ftb_file_cmd _ftb_preview
 
 # Better directory listings with eza (modern replacement for ls)
 if _has_cmd eza; then
