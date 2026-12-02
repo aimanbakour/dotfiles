@@ -6,7 +6,7 @@
 vim.keymap.set("n", "<leader>w", "<cmd>w<cr>", { desc = "Save File" })
 
 -- Make file executable
-vim.keymap.set("n", "<leader>cx", "<cmd>!chmod +x %<CR>", { silent = true })
+vim.keymap.set("n", "<leader>cx", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make file executable" })
 
 vim.keymap.set(
 	"v",
@@ -32,8 +32,8 @@ vim.keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Scroll down and center" })
 vim.keymap.set("n", "n", "nzzzv", { desc = "Search next and center" })
 vim.keymap.set("n", "N", "Nzzzv", { desc = "Search prev and center" })
 
-vim.keymap.set("x", "<leader>p", [["_dP]])
-vim.keymap.set({ "n", "v" }, "<leader>D", [["_d]])
+vim.keymap.set("x", "<leader>p", [["_dP]], { desc = "Paste over selection (keep register)" })
+vim.keymap.set({ "n", "v" }, "<leader>D", [["_d]], { desc = "Delete to black hole register" })
 
 -- vim.keymap.set(
 --   "n",
@@ -45,12 +45,13 @@ vim.keymap.set({ "n", "v" }, "<leader>D", [["_d]])
 vim.keymap.set(
 	"n",
 	"<C-f>",
-	[[<cmd>silent !tmux display-popup -w 80\% -h 80\% -E tmux-sessionizer<CR>]]
+	[[<cmd>silent !tmux display-popup -w 80\% -h 80\% -E tmux-sessionizer<CR>]],
+	{ desc = "Tmux sessionizer" }
 )
 
 -- Disable accidental marks
-vim.keymap.set("n", "m", "<Nop>")
-vim.keymap.set("n", "M", "m")
+vim.keymap.set("n", "m", "<Nop>", { desc = "Disabled (use M to set marks)" })
+vim.keymap.set("n", "M", "m", { desc = "Set mark" })
 
 -- Diagnostic toggle
 vim.keymap.set(
@@ -67,15 +68,36 @@ vim.keymap.set("n", "<leader>fs", "<cmd>FzfLua lsp_document_symbols<cr>", {
 vim.keymap.set("n", "<leader>fd", "<cmd>FzfLua diagnostics_document<cr>", {
 	desc = "Find diagnostics locations",
 })
-vim.keymap.set("n", "<leader>fm", "<cmd>FzfLua<cr>", {})
+vim.keymap.set("n", "<leader>fm", "<cmd>FzfLua<cr>", { desc = "FzfLua pickers menu" })
 -- Deleting existing ones from LazyVim
 vim.keymap.del("n", "<leader>ft")
 vim.keymap.del("n", "<leader>fT")
+
+-- Personal cheatsheet in a float (editable, saved on close)
+vim.keymap.set("n", "<leader>k", function()
+	local buf = vim.fn.bufadd(vim.fn.stdpath("config") .. "/cheatsheet.md")
+	vim.fn.bufload(buf)
+	vim.bo[buf].buflisted = false
+	Snacks.win({
+		buf = buf,
+		title = " Cheatsheet ",
+		width = 0.6,
+		height = 0.7,
+		border = "rounded",
+		wo = { spell = false, wrap = false, conceallevel = 3 },
+		keys = {
+			q = function(self)
+				vim.cmd("silent update")
+				self:close()
+			end,
+		},
+	})
+end, { desc = "Cheatsheet" })
 
 -- Solve symbol layer bleeding
 vim.cmd("cnoreabbrev { w")
 
 -- :w layer bleeding problem
-vim.keymap.set("n", "<C-s>", ":w<CR>", { noremap = true, silent = true })
-vim.keymap.set("i", "<C-s>", "<Esc>:w<CR>", { noremap = true, silent = true })
-vim.keymap.set("v", "<C-s>", "<Esc>:w<CR>gv", { noremap = true, silent = true })
+vim.keymap.set("n", "<C-s>", ":w<CR>", { noremap = true, silent = true, desc = "Save file" })
+vim.keymap.set("i", "<C-s>", "<Esc>:w<CR>", { noremap = true, silent = true, desc = "Save file" })
+vim.keymap.set("v", "<C-s>", "<Esc>:w<CR>gv", { noremap = true, silent = true, desc = "Save file (keep selection)" })

@@ -6,6 +6,9 @@ function ColorMyPencils(color)
     -- Make background transparent
     vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
     vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
+    -- Subtle cursorline tuned for the transparent bg over Ghostty's #17191d
+    -- (catppuccin's default #3b3f52 is too heavy and kills text contrast)
+    vim.api.nvim_set_hl(0, "CursorLine", { bg = "#22252b" })
 end
 
 return {
