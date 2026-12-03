@@ -39,10 +39,16 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Ensure root (re-exec with sudo if possible)
+# Ensure root (re-exec with sudo if invoked as a script file)
 if [[ $EUID -ne 0 ]]; then
+  if [[ ! -r "$0" ]]; then
+    err "This script must be run as root when piped (e.g. curl -fsSL <url> | sudo bash -s -- --user <name>)."
+    exit 1
+  fi
   if need sudo; then
-    exec sudo -E bash "$0" ${TARGET_USER:+--user "$TARGET_USER"} --repo "$REPO_URL" --branch "$BRANCH"
+    reexec_args=(--repo "$REPO_URL" --branch "$BRANCH")
+    [[ -n "$TARGET_USER" ]] && reexec_args=(--user "$TARGET_USER" "${reexec_args[@]}")
+    exec sudo -E bash "$0" "${reexec_args[@]}"
   else
     err "Please run as root or install sudo."; exit 1
   fi
@@ -52,7 +58,7 @@ fi
 if [[ -r /etc/os-release ]]; then
   . /etc/os-release
   case "${ID_LIKE:-$ID}" in
-    *debian*|*ubuntu*) : ;; 
+    *debian*|*ubuntu*) : ;;
     *) err "Unsupported distro ($ID). This script targets Debian/Ubuntu."; exit 1 ;;
   esac
 fi
@@ -72,16 +78,16 @@ log "Target user: $TARGET_USER"
 log "Repo: $REPO_URL ($BRANCH)"
 
 export DEBIAN_FRONTEND=noninteractive
-log "Installing prerequisites via apt (curl, git, stow, python3, python3-apt, ca-certificates)"
+log "Installing prerequisites via apt (ca-certificates, curl, git, python3, python3-apt)"
 apt-get update -y
 apt-get install -y --no-install-recommends \
-  ca-certificates curl git stow python3 python3-apt
+  ca-certificates curl git python3 python3-apt
 
 # Install uv for the root user (provides uv and uvx under ~/.local/bin)
+export PATH="${HOME}/.local/bin:${PATH}"
 if ! need uvx; then
   log "Installing uv (Astral)"
-  curl -fsSL https://astral.sh/uv/install.sh | sh
-  export PATH="${HOME}/.local/bin:${PATH}"
+  curl -fsSL https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
 fi
 command -v uvx >/dev/null || { err "uvx not found after install"; exit 1; }
 

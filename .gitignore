@@ -3,3 +3,4 @@ zsh/.zcompcache
 nvim/lazy-lock.json
 .DS_Store
 zsh/.zsh_sessions
+rex/rex-worktrunk
