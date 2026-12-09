@@ -1,0 +1,8 @@
+# Global Espanso configuration
+# Docs: https://espanso.org/docs/configuration/options/
+
+# Trigger the search bar with Option+Space (default on macOS)
+# search_shortcut: ALT+SPACE
+
+# Temporarily disable/enable Espanso with a double tap (e.g., ALT, CTRL, SHIFT, META, or OFF)
+# toggle_key: OFF

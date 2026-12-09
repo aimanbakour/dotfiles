@@ -1,0 +1,20 @@
+# Public snippets (tracked in git)
+# Docs: https://espanso.org/docs/matches/basics/
+
+matches:
+  # Dates & timestamps
+  - trigger: ";date"
+    replace: "{{mydate}}"
+    vars:
+      - name: mydate
+        type: date
+        params:
+          format: "%d-%m-%Y"
+
+  - trigger: ";time"
+    replace: "{{mytime}}"
+    vars:
+      - name: mytime
+        type: date
+        params:
+          format: "%H:%M"

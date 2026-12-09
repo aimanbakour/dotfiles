@@ -4,3 +4,6 @@ nvim/lazy-lock.json
 .DS_Store
 zsh/.zsh_sessions
 rex/rex-worktrunk
+espanso/match/private.yml
+raycast/*/node_modules
+raycast/*/dist
