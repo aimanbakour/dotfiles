@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+
+SRC="$HOME/.agents/skills"
+DST="$HOME/.claude/skills"
+
+[ -d "$SRC" ] || exit 0
+mkdir -p "$DST"
+
+# 1. Symlink any skill directory in ~/.agents/skills not yet present in ~/.claude/skills
+for dir in "$SRC"/*/; do
+  name="$(basename "$dir")"
+  if [ ! -e "$DST/$name" ] && [ ! -L "$DST/$name" ]; then
+    ln -s "../../.agents/skills/$name" "$DST/$name"
+    echo "linked: $name"
+  fi
+done
+
+# 2. Prune dangling symlinks in ~/.claude/skills
+for link in "$DST"/*; do
+  if [ -L "$link" ] && [ ! -e "$link" ]; then
+    rm "$link"
+    echo "pruned: $(basename "$link")"
+  fi
+done

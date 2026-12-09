@@ -1,13 +1,35 @@
 add_newline = false
 
+format = """
+$directory\
+$git_branch\
+$git_status\
+$jobs\
+$character"""
+
+right_format = """
+$swift\
+$python\
+$nodejs\
+$rust\
+$golang\
+$ruby\
+$java\
+$kotlin\
+$lua\
+$zig\
+$c"""
+
 [line_break]
 disabled = true
 
 [character]
 disabled = false
-success_symbol = '[](blue)'
-# error_symbol = '[](red)'
+success_symbol = '[](white)'
+error_symbol = '[](red)'
+
 [directory]
+style = "blue"
 truncation_length = 3    # last 3 folders
 truncate_to_repo = true  # start paths at the git repo root
 truncation_symbol = "…/"
@@ -15,19 +37,21 @@ truncation_symbol = "…/"
 # Git 
 [git_branch]
 symbol = ""
+style = "purple"
 format = '\([$symbol $branch]($style)\)'
 
 [git_status]
-format = '([\[$all_status$ahead_behind\]]($style))'
-
-[python]
-# show just the env name, not the version/symbol
-format = '\[[$symbol$virtualenv]($style)\]'
-style = "yellow"
-symbol = " "
-detect_extensions = []
-detect_files = []
-detect_folders = []
+format = '([(*$conflicted$untracked$modified$staged$renamed$deleted)](yellow)($ahead_behind$stashed) )'
+conflicted = "\u200b"
+untracked = "\u200b"
+modified = "\u200b"
+staged = "\u200b"
+renamed = "\u200b"
+deleted = "\u200b"
+ahead = ' [⇡$count](cyan)'
+behind = ' [⇣$count](cyan)'
+diverged = ' [⇕⇡$ahead_count⇣$behind_count](cyan)'
+stashed = ' [≡](purple)'
 
 # Suspended/background jobs
 [jobs]
@@ -40,3 +64,59 @@ disabled = true
 
 [cmd_duration]
 disabled = true
+
+# Languages (shown on the right)
+[swift]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[python]
+symbol = " "
+format = ' [$symbol($version)( \($virtualenv\))]($style)'
+style = "bright-black"
+
+[nodejs]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[rust]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[golang]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[ruby]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[java]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[kotlin]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[lua]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[zig]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"
+
+[c]
+symbol = " "
+format = ' [$symbol($version)]($style)'
+style = "bright-black"

@@ -27,6 +27,7 @@
       - p7zip-full
       - imagemagick
       - poppler-utils
+      - ffmpeg
       - curl
       - xclip
       - unzip

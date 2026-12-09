@@ -6,6 +6,28 @@ on   = "l"
 run  = "plugin smart-enter"
 desc = "Enter the child directory, or open the file"
 
+# smart-paste: paste into hovered directory, or CWD when hovering a file
+[[mgr.prepend_keymap]]
+on   = "p"
+run  = "plugin smart-paste"
+desc = "Paste into the hovered directory or CWD"
+
+# clipboard: sync yanked/cut files with the system clipboard
+[[mgr.prepend_keymap]]
+on   = "y"
+run  = [ "yank", "plugin sys-clipboard -- --action=copy" ]
+desc = "Yank selected files (copy)"
+
+[[mgr.prepend_keymap]]
+on   = "x"
+run  = [ "yank --cut", "plugin sys-clipboard -- --action=copy" ]
+desc = "Yank selected files (cut)"
+
+[[mgr.prepend_keymap]]
+on   = "<C-p>"
+run  = "plugin sys-clipboard -- --action=paste"
+desc = "Paste files from system clipboard"
+
 # chmod
 [[mgr.prepend_keymap]]
 on   = ["c", "m"]
@@ -17,6 +39,29 @@ desc = "Chmod on selected files"
 on   = ["g", "i"]
 run  = "plugin lazygit"
 desc = "Run lazygit"
+
+# vcs-files: view all Git changed/untracked files across the repo
+[[mgr.prepend_keymap]]
+on   = ["g", "s"]
+run  = "plugin vcs-files"
+desc = "Show Git file changes"
+
+# toggle-pane: maximize or restore the preview pane
+[[mgr.prepend_keymap]]
+on   = "T"
+run  = "plugin toggle-pane max-preview"
+desc = "Maximize or restore the preview pane"
+
+# zoom: zoom in or out on hovered image previews
+[[mgr.prepend_keymap]]
+on   = "+"
+run  = "plugin zoom 1"
+desc = "Zoom in hovered file"
+
+[[mgr.prepend_keymap]]
+on   = "-"
+run  = "plugin zoom -1"
+desc = "Zoom out hovered file"
 
 # relative-motions: vim-style counts (e.g. 5j)
 [[mgr.prepend_keymap]]

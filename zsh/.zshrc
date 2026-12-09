@@ -98,7 +98,8 @@ add-zsh-hook precmd _load_plugins_deferred
 
 # Set up fzf key bindings and completion (compat with older Debian fzf)
 if (( $+commands[fzf] )); then
-  if fzf --help 2>&1 | grep -q -- "--zsh"; then
+  _fzf_help=$(fzf --help 2>&1)
+  if [[ "$_fzf_help" == *"--zsh"* ]]; then
     source <(fzf --zsh)
   else
     for p in \
@@ -114,6 +115,18 @@ if (( $+commands[fzf] )); then
       [ -r "$p" ] && source "$p" && break
     done
   fi
+
+  # Modern boxed UI preset (keep fzf's default colors)
+  if [[ "$_fzf_help" == *"--style"* ]]; then
+    export FZF_DEFAULT_OPTS="--style=full"
+    # Keep Yazi's `Z` (zoxide) in the same rounded boxed style with eza previews
+    if (( $+commands[eza] )); then
+      export YAZI_ZOXIDE_OPTS="--style=full --preview-window=down,35%,border-rounded --preview='eza --icons --color=always --group-directories-first {2..}'"
+    else
+      export YAZI_ZOXIDE_OPTS="--style=full --preview-window=down,35%,border-rounded"
+    fi
+  fi
+  unset _fzf_help
 fi
 
 # Use fd (faster, respects .gitignore) for fzf file/dir listing.
@@ -295,6 +308,15 @@ function netspeed() {
 }
 
 # Yazi
+# Rex supports Kitty unicode placeholders (Kgp), but Yazi maps unknown brands to KgpOld
+function yazi() {
+	if [[ "$TERM_PROGRAM" == "rex" ]]; then
+		TERM_PROGRAM=ghostty command yazi "$@"
+	else
+		command yazi "$@"
+	fi
+}
+
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
 	yazi "$@" --cwd-file="$tmp"

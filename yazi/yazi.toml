@@ -4,6 +4,12 @@
 ratio       = [2, 4, 3]
 show_hidden = true
 
+[preview]
+max_width     = 2000
+max_height    = 2000
+image_filter  = "lanczos3"
+image_quality = 90
+
 [[plugin.prepend_fetchers]]
 url   = "*"
 run   = "git"
