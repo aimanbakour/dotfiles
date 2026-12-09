@@ -1,0 +1,57 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "llm-tidy",
+  "title": "LLM Tidy",
+  "description": "Tidy up selected or clipboard text with the llm CLI",
+  "icon": "icon.png",
+  "author": "aiman",
+  "categories": ["Productivity"],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "tidy",
+      "title": "Tidy Text",
+      "subtitle": "LLM",
+      "description": "Rewrite, summarize, or run a custom instruction on selected/clipboard text",
+      "mode": "view"
+    },
+    {
+      "name": "quick-tidy",
+      "title": "Quick Tidy",
+      "subtitle": "LLM",
+      "description": "Immediately tidy selected or clipboard text and paste the result",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "model",
+      "title": "Model / Alias",
+      "description": "Model name or llm alias (leave empty to use llm default)",
+      "type": "textfield",
+      "required": false,
+      "default": "muse-free"
+    },
+    {
+      "name": "llmPath",
+      "title": "llm Binary Path",
+      "description": "Optional custom path to llm (defaults to ~/.local/bin/llm)",
+      "type": "textfield",
+      "required": false,
+      "default": ""
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.93.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint"
+  }
+}
