@@ -1,0 +1,87 @@
+;; Kanata: Colemak-DH with home row mods on the MacBook's built-in keyboard.
+;; External keyboards are ignored; the split keyboard runs its own firmware.
+;;
+;; Needs Kanata 1.13+ with Karabiner's driver 8.x, and Karabiner-Elements quit.
+;; macOS must be set to the U.S. input source, since Kanata does the Colemak part.
+;;
+;; EMERGENCY EXIT: hold the physical Left Control + Space + Escape keys.
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+  ;; A home row key pressed this soon (ms) after another key is always a letter.
+  tap-hold-require-prior-idle 170
+  macos-dev-names-include ("Apple Internal Keyboard / Trackpad")
+)
+
+;; Physical (QWERTY) positions. Keys left out, such as Space, Return, Tab and
+;; Backspace, belong to neither hand and never decide between tap and hold.
+(defhands
+  (left  1 2 3 4 5  q w e r t  a s d f g  z x c v b)
+  (right 6 7 8 9 0 - =  y u i o p [ ] \  h j k l ; '  n m , . /))
+
+(defsrc
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+            e    r    t    y    u    i    o    p
+  caps a    s    d    f    h    j    k    l    ;
+                 v    b    n    m
+  fn   ralt
+  left down up   rght bspc
+)
+
+(defvar
+  hold-time 200
+)
+
+;; Home row mods. Press and release a key on the other hand while holding one:
+;; modifier. Roll into a key on either hand: letter. Hold for $hold-time: modifier.
+;; The "-release" variant matters: without it, rolling "to" types Shift+O.
+;; Tapping and then holding within 200 ms repeats the letter.
+(deftemplate hrm (letter mod)
+  (tap-hold-opposite-hand-release $hold-time $letter $mod
+    (timeout hold)
+    (same-hand tap)
+    (tap-repress-timeout 200)))
+
+(defalias
+  ;; Same modifier order as the old Karabiner rule, named by the letter typed.
+  a (t! hrm a lctl)
+  r (t! hrm r lalt)
+  s (t! hrm s lmet)
+  t (t! hrm t lsft)
+
+  n (t! hrm n rsft)
+  e (t! hrm e lmet) ;; not rmet: Right Command is the dictation key
+  i (t! hrm i ralt)
+  o (t! hrm o rctl)
+
+  ;; Tap for Escape, hold for Hyper (Ctrl+Opt+Shift+Cmd).
+  cap (tap-hold-release 200 $hold-time esc (multi lctl lalt lsft lmet) (require-prior-idle 0))
+
+  ;; Tap for ctrl+a (the tmux, Herdr and Rex prefix), hold for Option.
+  pfx (tap-hold-release 200 $hold-time C-a ralt (require-prior-idle 0))
+
+  ;; Still sends fn itself, and switches to the fn layer while held.
+  fnl (multi fn (layer-while-held fn))
+)
+
+;; The media keys are mapped by hand because macOS doesn't translate F1-F12 for
+;; the virtual keyboard that Kanata types through. F4 sends cmd+space.
+(deflayer colemak-dh
+  brdn brup mctl M-spc dtn  dnd  prev pp   next mute vold volu
+            f    p    b    j    l    u    y    ;
+  @cap @a   @r   @s   @t   m    @n   @e   @i   @o
+                 d    v    k    h
+  @fnl @pfx
+  left down up   rght bspc
+)
+
+;; While fn is held: the real F1-F12, and the usual fn+arrow shortcuts.
+(deflayer fn
+  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+            _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _
+                 _    _    _    _
+  _    _
+  home pgdn pgup end  del
+)

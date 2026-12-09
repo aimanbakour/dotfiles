@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Starts Kanata as root at boot. Root is required to reach Karabiner's driver.
+
+  Install:  sudo install -o root -g wheel -m 644 ~/.config/kanata/dev.kanata.kanata.plist /Library/LaunchDaemons/
+            sudo launchctl bootstrap system /Library/LaunchDaemons/dev.kanata.kanata.plist
+  Restart:  sudo launchctl kickstart -k system/dev.kanata.kanata
+  Remove:   sudo launchctl bootout system/dev.kanata.kanata
+            sudo rm /Library/LaunchDaemons/dev.kanata.kanata.plist
+  Log:      /var/log/kanata.log
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.kanata.kanata</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/kanata</string>
+        <string>-c</string>
+        <string>/Users/aiman/.config/kanata/kanata.kbd</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- Restart after a crash, but stay stopped after the emergency exit keys. -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/var/log/kanata.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/kanata.log</string>
+</dict>
+</plist>
