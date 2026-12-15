@@ -8,11 +8,30 @@ export interface Preferences {
   llmPath?: string;
 }
 
-export const TIDY_SYSTEM_PROMPT =
-  "Tidy up this text so it reads clearly and naturally. Fix spelling, grammar, and punctuation, remove filler, and improve flow while preserving the original meaning, tone, and formatting. Always respond in the same language as the input text. Return ONLY the rewritten text with no commentary or quotes.";
+export const TIDY_INSTRUCTION =
+  "Improve clarity, grammar, spelling, punctuation, and flow. Keep the original meaning, tone, and register—do not make casual writing overly formal or add information that wasn't there.";
 
-export const SUMMARIZE_SYSTEM_PROMPT =
-  "Summarize this text into 3-5 concise, scannable markdown bullet points capturing the key facts, decisions, or takeaways. Always respond in the same language as the input text. Return ONLY the bullet points with no intro or outro.";
+export const SUMMARIZE_INSTRUCTION =
+  "Summarize the text into 3-5 concise, scannable markdown bullet points capturing the key points, decisions, or takeaways.";
+
+export function buildPrompt(input: string, instruction: string): string {
+  return [
+    "You are an editor transforming the text inside <text> tags according to the instructions below.",
+    "Return ONLY the resulting text—no preamble, explanation, labels, surrounding quotes, or Markdown code fences.",
+    "",
+    "Rules:",
+    "- Match the language of the input text unless the instructions explicitly ask to translate.",
+    "- Preserve factual details, numbers, URLs, file paths, code, and technical terms exactly.",
+    "- Preserve the original structure (paragraphs, bullet points, formatting) unless the instructions ask to change it.",
+    "",
+    "Instructions:",
+    instruction,
+    "",
+    "<text>",
+    input,
+    "</text>",
+  ].join("\n");
+}
 
 export async function readInputText(): Promise<{ text: string | null; kind: "selection" | "clipboard" | "empty" }> {
   try {
@@ -36,7 +55,7 @@ export async function readInputText(): Promise<{ text: string | null; kind: "sel
   return { text: null, kind: "empty" };
 }
 
-export function runLlm(input: string, systemPrompt: string, prefs: Preferences): Promise<string> {
+export function runLlm(input: string, instruction: string, prefs: Preferences): Promise<string> {
   return new Promise((resolve, reject) => {
     const bin = prefs.llmPath?.trim()
       ? prefs.llmPath.trim().replace(/^~/, os.homedir())
@@ -46,7 +65,7 @@ export function runLlm(input: string, systemPrompt: string, prefs: Preferences):
     if (prefs.model?.trim()) {
       args.push(`--model=${prefs.model.trim()}`);
     }
-    args.push("-n", "-R", "-s", systemPrompt);
+    args.push("-n", "-R");
 
     const child = spawn(bin, args, {
       env: { ...process.env, HOME: os.homedir() },
@@ -77,7 +96,7 @@ export function runLlm(input: string, systemPrompt: string, prefs: Preferences):
       resolve(trimmed);
     });
 
-    child.stdin.write(input);
+    child.stdin.write(buildPrompt(input, instruction));
     child.stdin.end();
   });
 }

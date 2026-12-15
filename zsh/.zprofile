@@ -45,17 +45,14 @@ addToPathFront "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
 addToPath      "$HOME/.local/scripts"
 addToPath      "$HOME/.cargo/bin"
 addToPathFront "$BUN_INSTALL/bin"
-addToPathFront "$HOME/.volta/bin"
 addToPathFront "$HOME/.hunk/bin"
 addToPathFront "$HOME/.opencode/bin"
 
 # macOS specific tools
 if [[ "$OSTYPE" == darwin* ]]; then
   addToPathFront "/opt/homebrew/bin"
-  addToPathFront "/opt/homebrew/opt/llvm/bin"
+  addToPath      "/opt/homebrew/opt/llvm/bin"  # after /usr/bin so Apple clang wins; keeps clang-format/clang-tidy
   addToPathFront "/Applications/OrbStack.app/Contents/MacOS/bin"
-  # Example: uv’s macOS-specific venv path (safe if missing)
-  addToPathFront "$HOME/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/bin"
 fi
 
 # Config to make zathura work with VimTex (macOS)
@@ -76,3 +73,6 @@ fi
 if [[ "$OSTYPE" == darwin* ]]; then
   source "$HOME/.orbstack/shell/init.zsh" 2>/dev/null || :
 fi
+
+[ ! -r "$HOME/.config/uv/shell.sh" ] || . "$HOME/.config/uv/shell.sh"
+typeset -U path

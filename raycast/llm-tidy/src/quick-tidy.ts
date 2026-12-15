@@ -1,5 +1,5 @@
 import { Clipboard, Toast, getPreferenceValues, showToast } from "@raycast/api";
-import { Preferences, TIDY_SYSTEM_PROMPT, readInputText, runLlm } from "./llm";
+import { Preferences, TIDY_INSTRUCTION, readInputText, runLlm } from "./llm";
 
 export default async function Command() {
   const prefs = getPreferenceValues<Preferences>();
@@ -17,7 +17,7 @@ export default async function Command() {
   });
 
   try {
-    const result = await runLlm(text, TIDY_SYSTEM_PROMPT, prefs);
+    const result = await runLlm(text, TIDY_INSTRUCTION, prefs);
     await toast.hide();
     await Clipboard.paste(result);
   } catch (err) {

@@ -115,13 +115,10 @@ alt-slash = 'layout tiles horizontal vertical'
 alt-comma = 'layout v_accordion'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#focus
-# alt-j = 'focus dfs-next --boundaries-action wrap-around-the-workspace --ignore-floating'
-# alt-k = 'focus dfs-prev --boundaries-action wrap-around-the-workspace --ignore-floating'
+alt-j = 'focus dfs-next --boundaries-action wrap-around-the-workspace --ignore-floating'
+alt-k = 'focus dfs-prev --boundaries-action wrap-around-the-workspace --ignore-floating'
 alt-h = 'focus left'
 alt-l = 'focus right'
-
-alt-j = 'focus up'
-alt-k = 'focus down'
 # See: https://nikitabobko.github.io/AeroSpace/commands#move
 # alt-shift-h = 'move left'
 # alt-shift-j = 'move down'
@@ -209,6 +206,10 @@ run = 'move-node-to-workspace 1'
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 2'
+
+[[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+run = ['layout tiling', 'move-node-to-workspace 2']
 
 [[on-window-detected]]
 if.app-id = 'dev.herdr.app'

@@ -15,8 +15,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import {
   Preferences,
-  SUMMARIZE_SYSTEM_PROMPT,
-  TIDY_SYSTEM_PROMPT,
+  SUMMARIZE_INSTRUCTION,
+  TIDY_INSTRUCTION,
   readInputText,
   runLlm,
 } from "./llm";
@@ -26,7 +26,7 @@ interface PresetAction {
   title: string;
   subtitle: string;
   icon: Icon;
-  system: string;
+  instruction: string;
   preview?: boolean;
 }
 
@@ -36,14 +36,14 @@ const PRESETS: PresetAction[] = [
     title: "Tidy up",
     subtitle: "Clear, natural writing in the same language",
     icon: Icon.Stars,
-    system: TIDY_SYSTEM_PROMPT,
+    instruction: TIDY_INSTRUCTION,
   },
   {
     id: "summarize",
     title: "Summarize",
     subtitle: "3–5 key bullet points in the same language",
     icon: Icon.BulletPoints,
-    system: SUMMARIZE_SYSTEM_PROMPT,
+    instruction: SUMMARIZE_INSTRUCTION,
     preview: true,
   },
 ];
@@ -101,7 +101,7 @@ export default function Command() {
         title: `Custom: ${q}`,
         subtitle: "Run this instruction on the text",
         icon: Icon.Message,
-        system: `${q}. Unless instructed otherwise, respond in the same language as the input text. Return ONLY the resulting text with no commentary.`,
+        instruction: q,
       });
     }
     return matched;
@@ -122,7 +122,7 @@ export default function Command() {
     });
 
     try {
-      const result = await runLlm(sourceText, item.system, prefs);
+      const result = await runLlm(sourceText, item.instruction, prefs);
       await toast.hide();
       if (mode === "preview") {
         push(<ResultView title={item.title} markdown={result} />);

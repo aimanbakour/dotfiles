@@ -30,7 +30,7 @@
       "description": "Model name or llm alias (leave empty to use llm default)",
       "type": "textfield",
       "required": false,
-      "default": "muse-free"
+      "default": "tidy-fast"
     },
     {
       "name": "llmPath",
